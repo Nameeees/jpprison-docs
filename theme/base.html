@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en" data-theme="dark" class="no-js">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  {%- set p = page if page is defined and page else none %}
+  {%- set meta = p.meta if p and p.meta else {} %}
+  {%- set page_title = (p.title if p and p.title else config.site_name) %}
+  {%- set desc = meta.description if meta and meta.description else config.site_description %}
+  <title>{% if p and not p.is_homepage %}{{ page_title }} · {{ config.site_name }}{% else %}{{ config.site_name }} — the all-in-one Prison core{% endif %}</title>
+  <meta name="description" content="{{ desc }}">
+  <meta name="author" content="{{ config.site_author }}">
+  {% if p and p.canonical_url %}<link rel="canonical" href="{{ p.canonical_url }}">{% endif %}
+  <link rel="icon" href="{{ 'assets/favicon.svg' | url }}" type="image/svg+xml">
+  <link rel="icon" href="{{ 'assets/favicon.png' | url }}" sizes="96x96" type="image/png">
+  <link rel="apple-touch-icon" href="{{ 'assets/apple-touch-icon.png' | url }}">
+  <meta name="theme-color" content="#0b0908" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#faf7f2" media="(prefers-color-scheme: light)">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="{{ config.site_name }}">
+  <meta property="og:title" content="{% if p and not p.is_homepage %}{{ page_title }} · {{ config.site_name }}{% else %}{{ config.site_name }} — the all-in-one Prison core{% endif %}">
+  <meta property="og:description" content="{{ desc }}">
+  {% if p and p.canonical_url %}<meta property="og:url" content="{{ p.canonical_url }}">{% endif %}
+  <meta property="og:image" content="{{ config.site_url }}assets/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="{% if p and not p.is_homepage %}{{ page_title }} · {{ config.site_name }}{% else %}{{ config.site_name }} — the all-in-one Prison core{% endif %}">
+  <meta name="twitter:description" content="{{ desc }}">
+  <meta name="twitter:image" content="{{ config.site_url }}assets/og-image.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap">
+
+  <script>
+    (function () {
+      document.documentElement.classList.remove('no-js');
+      try {
+        var params = new URLSearchParams(location.search);
+        var forced = params.get('theme');
+        if (forced === 'light' || forced === 'dark') {
+          document.documentElement.setAttribute('data-theme', forced);
+          return;
+        }
+        var stored = localStorage.getItem('jpp-theme');
+        if (stored === 'light') document.documentElement.setAttribute('data-theme', 'light');
+        else if (stored === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
+      } catch (e) { /* private mode */ }
+    })();
+  </script>
+  <link rel="stylesheet" href="{{ 'assets/css/site.css' | url }}">
+  <link rel="stylesheet" href="{{ 'assets/css/syntax.css' | url }}">
+  {% block head_extra %}{% endblock %}
+</head>
+<body data-search="{{ 'search/search_index.json' | url }}" data-baseurl="{{ base_url }}" class="{% block body_class %}{% endblock %}">
+  {% include "partials/icons.html" %}
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="hdr" data-header>
+    <div class="shell hdr__inner">
+      <a class="brand" href="{{ nav.homepage.url | url }}" aria-label="{{ config.site_name }} — home">
+        <img class="brand__mark" src="{{ 'assets/mark.svg' | url }}" alt="" width="28" height="28">
+        <span class="brand__text">JPPrison<span class="brand__tag">docs</span></span>
+      </a>
+
+      <nav class="topnav" aria-label="Primary">
+        {%- from "partials/macros.html" import topnav, drawer, sidebar, toc, crumbs, first_page_url with context %}
+        {{ topnav(nav.items) }}
+      </nav>
+
+      <div class="hdr__actions">
+        <button class="searchbtn" type="button" data-search-open aria-label="Search documentation">
+          <span class="ico" data-i="search"></span>
+          <span class="searchbtn__label">Search</span>
+          <kbd class="searchbtn__kbd" data-kbd-shortcut><span class="kbd-ctrl">Ctrl</span> K</kbd>
+        </button>
+        <a class="iconbtn iconbtn--repo" href="{{ config.repo_url }}" target="_blank" rel="noopener" aria-label="Documentation repository on GitHub" title="Documentation repository">
+          <span class="ico ico--fill" data-i="github"></span>
+        </a>
+        <button class="iconbtn" type="button" data-theme-toggle aria-label="Switch color theme" title="Switch color theme">
+          <span class="ico ico--sun" data-i="sun"></span>
+          <span class="ico ico--moon" data-i="moon"></span>
+        </button>
+        <button class="iconbtn iconbtn--menu" type="button" data-nav-toggle aria-expanded="false" aria-controls="drawer" aria-label="Open navigation">
+          <span class="ico" data-i="menu"></span>
+        </button>
+      </div>
+    </div>
+    <div class="hdr__progress" aria-hidden="true"><span data-progress></span></div>
+  </header>
+
+  <div class="drawer" id="drawer" data-drawer hidden>
+    <div class="drawer__panel">
+      <div class="drawer__top">
+        <span class="drawer__title">Navigation</span>
+        <button class="iconbtn" type="button" data-nav-close aria-label="Close navigation"><span class="ico" data-i="x"></span></button>
+      </div>
+      {%- from "partials/macros.html" import drawer with context %}
+      <nav class="drawer__nav" aria-label="Mobile navigation">{{ drawer(nav.items) }}</nav>
+    </div>
+    <div class="drawer__scrim" data-nav-close></div>
+  </div>
+
+  {% block layout %}{% endblock %}
+
+  <footer class="ftr">
+    <div class="shell ftr__grid">
+      <div class="ftr__brand">
+        <a class="brand brand--footer" href="{{ nav.homepage.url | url }}">
+          <img class="brand__mark" src="{{ 'assets/mark.svg' | url }}" alt="" width="28" height="28">
+          <span class="brand__text">JPPrison<span class="brand__tag">docs</span></span>
+        </a>
+        <p class="ftr__tagline">{{ config.extra.tagline }}</p>
+        <p class="ftr__note">The all-in-one Prison core for Spigot &amp; Paper.<br>From Minecraft 1.8.8 to the latest release.</p>
+      </div>
+      <div class="ftr__col">
+        <p class="ftr__head">Documentation</p>
+        <a href="{{ 'start/index.md' | url }}">Start here</a>
+        <a href="{{ 'start/installation.md' | url }}">Installation</a>
+        <a href="{{ 'start/quick-start.md' | url }}">Quick start</a>
+        <a href="{{ 'guides/index.md' | url }}">All systems</a>
+        <a href="{{ 'changelog.md' | url }}">Changelog</a>
+      </div>
+      <div class="ftr__col">
+        <p class="ftr__head">Reference</p>
+        <a href="{{ 'reference/commands/player.md' | url }}">Commands</a>
+        <a href="{{ 'reference/permissions.md' | url }}">Permissions</a>
+        <a href="{{ 'reference/placeholders/index.md' | url }}">Placeholders</a>
+        <a href="{{ 'reference/files.md' | url }}">Configuration files</a>
+        <a href="{{ 'reference/menus.md' | url }}">Menus</a>
+      </div>
+      <div class="ftr__col">
+        <p class="ftr__head">Project</p>
+        <a href="{{ config.repo_url }}" target="_blank" rel="noopener">GitHub repository <span class="ico ico--xs" data-i="external-link"></span></a>
+        <a href="{{ 'developer/index.md' | url }}">Developer API</a>
+        <a href="{{ config.repo_url }}/blob/main/LICENSE" target="_blank" rel="noopener">License</a>
+        <a href="{{ config.repo_url }}/issues" target="_blank" rel="noopener">Report an issue</a>
+      </div>
+    </div>
+    <div class="shell ftr__bottom">
+      <p>© <span data-year>2026</span> MrDriz_ · JPPrison {{ config.extra.release }}</p>
+      <p>{{ config.extra.license }} · Built with <a href="https://www.mkdocs.org" target="_blank" rel="noopener">MkDocs</a></p>
+    </div>
+  </footer>
+
+  <div class="search" id="search" data-search hidden>
+    <div class="search__scrim" data-search-close></div>
+    <div class="search__panel" role="dialog" aria-modal="true" aria-label="Search documentation">
+      <div class="search__bar">
+        <span class="ico" data-i="search"></span>
+        <input class="search__input" id="search-input" type="search" placeholder="Search commands, placeholders, guides…" autocomplete="off" spellcheck="false" aria-label="Search documentation" data-search-input>
+        <kbd>esc</kbd>
+      </div>
+      <div class="search__body" id="search-results" data-search-results role="listbox" aria-label="Search results"></div>
+      <div class="search__foot">
+        <span><kbd>↑</kbd><kbd>↓</kbd> to navigate</span>
+        <span><kbd>↵</kbd> to open</span>
+        <span><kbd>esc</kbd> to close</span>
+      </div>
+    </div>
+  </div>
+
+  <button class="totop" type="button" data-totop aria-label="Back to top" hidden><span class="ico" data-i="arrow-up"></span></button>
+
+  <script src="{{ 'assets/js/site.js' | url }}" defer></script>
+</body>
+</html>

@@ -1,3 +1,8 @@
+---
+description: The complete JPPrison version history, grouped by release and by change type, newest first.
+icon: scroll
+---
+
 # Changelog
 
 All notable changes to JPPrison are documented in this file.
@@ -5,10 +10,84 @@ All notable changes to JPPrison are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+Each release lists its changes by type — Added, Changed and Fixed — with the
+newest release first.
+
 ## [Unreleased]
+
+### Changed
+
+- **Reordered `config.yml`**: grouped into 7 numbered sections with a Table of
+  Contents from most-edited to least-edited (`Language & Theme` → `Mining &
+  AutoSell` → `Pickaxe & Prestige` → `Economies & Boosts` → `Chat Recaps &
+  Broadcasts` → `Modules` → `System & Maintenance`). All existing keys stay
+  identical.
+- **Smarter comment-preserving migrations**: `YamlCommentPreserver` now borrows
+  comments from the bundled `config.yml` for newly added keys while keeping
+  every existing admin comment untouched.
+- **~88% smaller shaded JAR (~15.2 MB → ~1.8 MB)**: uses the built-in
+  `sqlite-jdbc` driver already shipped by Spigot/Paper/Purpur (1.8.8 through
+  latest) and minimizes unused `XSeries` classes.
+- **High-concurrency mining performance**: destructive sweeps, bombs, drills,
+  autominers, minions and autosell clear blocks with `setType(Material.AIR, false)`
+  (skipping neighbor physics updates); `BlockBreakListener` uses a single
+  `WorldGuardHook.queryFlagStatus` lookup per broken block with a cached
+  reflection flag array and short-circuits sweeps outside flagged regions or in
+  `DENY` zones.
 
 ### Added
 
+- **In-game Admin Control Panel** (`/jpprison panel`, aliases `admin`, `config`):
+  a visual 6-section hub for editing `config.yml`, `messages.yml`, `autosell.yml`,
+  `enchants/*.yml` and `zones.yml` inside Minecraft — every write preserves UTF-8
+  comments and reloads only the affected manager live with no restart. Includes
+  a 28-module toggle board, chat/spam switches (Shift-click edits the message
+  text in chat), a 35-enchant editor with a 1-click **Global Scaler**
+  (cost/chance), an `autosell.yml` block editor with **+ Add Block From Hand**,
+  a pickaxe/prestige/boosts/Vault editor, and a live WorldGuard zone inspector
+  and multiplier editor.
+- **Quick Setup presets, Spanish language pack & global color theme**
+  (`/jpprison setup`, `config.yml` v26):
+  - **4 ready-made server presets** (`Minimal / Starter`, `Classic Prison`,
+    `OP Prison`, `High-Performance 80+ Players`) that create an async safety
+    backup before applying to `config.yml`.
+  - **Built-in Spanish language pack** (`language: en | es`, `messages_es.yml`)
+    loaded as an overlay on top of `messages.yml` so missing keys always fall
+    back cleanly.
+  - **Global color palette** (`theme.primary`, `theme.accent`, `theme.muted` in
+    `config.yml`, supporting `&` codes and Hex `&#RRGGBB`) applied in a single
+    pass across all messages, menus and pickaxe lore (zero-cost fast path when
+    left at defaults `&d`/`&b`/`&7`).
+- **Server-wide mining & proc chat switches** (`config.yml` v25 `mining.messages.*`):
+  toggle `block-rewards`, `chanty`, `key-all`, `blessed`, and `overflow` chat
+  lines server-wide without affecting rewards or enchants. Setting any template
+  in `messages.yml` to `""` also silences it cleanly without printing blank
+  lines.
+- **Embedded YAML fallback & `/jpprison export <target>`**: deleted default
+  files still fall back cleanly to the bundled `.jar` defaults, and
+  `/jpprison export <enchants|menus|guide|colors|upgrades|messages_es|all|path>`
+  restores missing defaults without overwriting existing admin edits.
+- **Settings: Chanty/global-enchant mute toggle**: a new item in the pickaxe
+  Settings menu (`menus/pickaxe-settings.yml` v4) mutes the server-wide chat
+  lines from global enchants — Chanty (`greed-money` token/money share) and
+  Key-All (keys share). Rewards are never affected; only the chat lines are
+  muted for that player. The opt-out is persisted with the other chat toggles
+  (`chat-toggles.yml`); messages v71 adds the toggle feedback lines and
+  `NotifyToggles.GLOBAL_ENCHANTS` is the new id.
+- **LuckyBlock collection** (`/luckyblocks`, aliases `/lb`,
+  `/luckyblockmenu`, `/luckyblock`): a new menu stores mining LuckyBlocks as
+  counts per type instead of one item per copy. Drops go to the collection by
+  default (`luckyblocks.yml` `store-drops: true`); LuckyBlocks already in
+  inventories keep unsealing and are counted too. Every configured type is
+  listed with its owned count, seal progress (`X/Y blocks`) and the current
+  action; the five types closest to unsealing are listed below with their
+  progress. LEFT-click opens one ready copy, RIGHT-click/shift-click opens
+  every available one (the summary button does the same), with a configurable
+  per-click cap (`menus/luckyblocks.yml` `open-all-cap`). New table
+  `jpprison_luckyblocks` (saved with the normal flush/quit/reset paths);
+  messages v70 (`luckyblocks.stored*`/`luckyblocks.menu-*` plus the help line);
+  `luckyblocks.yml` v2 adds the `store-drops` switch. Pure collection math is
+  unit-tested (`LuckyBlockCollectionTest`).
 - **Boost view** (`/boosts`, alias `/multipliers`): players can now read their
   current payout multipliers in chat — pickaxe XP, autosell, momentum, drops,
   key and enchant luck, upgrade cost plus one rewards row per currency, with
@@ -204,6 +283,35 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `isFeatureEnabledAt` / `getZoneRewardMultiplier` / `getZoneSellMultiplier`
   / `getZoneXpMultiplier` (all null-safe, never throw).
 
+
+- **Crates can pay more than one prize** (`crates/*.yml` `payout-count`,
+  1-10, default 1): one open pays N weighted loot entries. The ring still
+  reveals a single prize (the gacha suspense is untouched) and the rest arrive
+  as bonus prizes at the payout, announced by the new `crates.won-extra` line
+  (`{list}` = the extras joined). `allow-duplicate-loot` (default false) keeps
+  the prizes distinct: an entry already drawn leaves the pool, and a crate
+  asking for more prizes than its pool holds warns at load instead of
+  repeating silently. The bundled crates all ship at 1 — a multi-prize crate
+  pays several times the expected value, so it is a balance change and is
+  never imposed silently.
+- **Server-wide crate broadcasts are now a switch, not per-entry busywork**
+  (`crates/*.yml` `broadcast:` + `broadcasts.crates` in config.yml): a crate
+  can carry ONE line that covers every loot entry without its own, and the
+  tri-state `default` | `all` | `none` decides whether authored lines, every
+  win (using the new `messages.yml crates.broadcast` default), or nothing at
+  all is announced. `default` is the shipped value, so existing installs are
+  never surprised with new chat. `messages.yml` v58, `config.yml` v18.
+- **Crate ring holograms** (`crates/*.yml` `animation.hologram`, on by
+  default): a floating name above **every** orbiting loot item, so the ring
+  reads as "these are the prizes" instead of a blur of near-identical blocks.
+  Each name rides its item and faces the viewer (a spinning name tag is
+  unreadable otherwise) and dies with its item at the reveal, where the winner
+  takes over as its own name tag. Configurable with `hologram` (off = plain
+  ring), `hologram-label` (`{loot}` = the entry, `{crate}` = the crate) and
+  `hologram-height`. Same name-tag-only armor stand look the loot chest
+  holograms use, so it renders on 1.8 and is covered by the existing
+  damage/interact guards.
+
 ### Changed
 
 - **Economy boost enchants now scale the autosell block value too**: the
@@ -249,37 +357,70 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   another - the expected payout of every economy is unchanged, only the
   variance grew. Ring radii grew to 2.6-3.2 so the new names never overlap.
 
-### Added
 
-- **Crates can pay more than one prize** (`crates/*.yml` `payout-count`,
-  1-10, default 1): one open pays N weighted loot entries. The ring still
-  reveals a single prize (the gacha suspense is untouched) and the rest arrive
-  as bonus prizes at the payout, announced by the new `crates.won-extra` line
-  (`{list}` = the extras joined). `allow-duplicate-loot` (default false) keeps
-  the prizes distinct: an entry already drawn leaves the pool, and a crate
-  asking for more prizes than its pool holds warns at load instead of
-  repeating silently. The bundled crates all ship at 1 — a multi-prize crate
-  pays several times the expected value, so it is a balance change and is
-  never imposed silently.
-- **Server-wide crate broadcasts are now a switch, not per-entry busywork**
-  (`crates/*.yml` `broadcast:` + `broadcasts.crates` in config.yml): a crate
-  can carry ONE line that covers every loot entry without its own, and the
-  tri-state `default` | `all` | `none` decides whether authored lines, every
-  win (using the new `messages.yml crates.broadcast` default), or nothing at
-  all is announced. `default` is the shipped value, so existing installs are
-  never surprised with new chat. `messages.yml` v58, `config.yml` v18.
-- **Crate ring holograms** (`crates/*.yml` `animation.hologram`, on by
-  default): a floating name above **every** orbiting loot item, so the ring
-  reads as "these are the prizes" instead of a blur of near-identical blocks.
-  Each name rides its item and faces the viewer (a spinning name tag is
-  unreadable otherwise) and dies with its item at the reveal, where the winner
-  takes over as its own name tag. Configurable with `hologram` (off = plain
-  ring), `hologram-label` (`{loot}` = the entry, `{crate}` = the crate) and
-  `hologram-height`. Same name-tag-only armor stand look the loot chest
-  holograms use, so it renders on 1.8 and is covered by the existing
-  damage/interact guards.
+- **bStats is now enabled by default with the plugin id shipped**
+  (`bstats.enabled: true`, `plugin-id: 34682`): every server running JPPrison
+  reports its anonymous usage data, so the plugin finally shows up on
+  bstats.org instead of requiring each owner to register it. Installations
+  still carrying the untouched v16 defaults (`enabled: false` + `plugin-id:
+  0`) are upgraded once by `ConfigMigrator.migrateConfigV24BstatsDefault`;
+  any value an admin touched (a custom id, an explicit enable) is never
+  overwritten. Both opt-outs stay: `bstats.enabled: false` in the plugin
+  config, or the global `enabled: false` in `plugins/bStats/config.yml`.
+  Metrics read the config once at startup (not on `/jpprison reload`), so a
+  restart applies a change.
 
 ### Fixed
+
+- **Audit hardening (data integrity)**: `saveBlocksMined` no longer uses
+  `INSERT OR REPLACE` (it silently reset `pickaxe_xp`, `lore_color` and the
+  global `prestige_level` of offline players on every flush); extracted shards
+  and runes are now deleted from SQLite in one transaction (they used to come
+  back on the next join and duplicate); drained minion time persists as 0;
+  unequipping pet armor and revoking a robot persist their removals; a
+  malformed economy row no longer aborts the whole load; the periodic flush
+  and `/jpprison reset` are serialized so a wipe can never be resurrected.
+- **Audit hardening (config)**: `ConfigMigrator` now parses YAML explicitly and
+  skips a file it cannot parse — Bukkit's loader returns an EMPTY config on
+  syntax errors, which made the migrator treat the file as v1 and rewrite it
+  with defaults (total config/messages/pets/menus loss on a stray tab). The
+  messages-to-menus transplant wins when the destination menu file was just
+  created from the bundle, `/jpprison reload` re-reads the migrated config and
+  no longer rolls back unflushed balances, the autosell toggles survive reloads
+  (and `default-toggle: true` can finally be disabled per player), and the
+  v24 bStats migration never flips an explicit `enabled: false` opt-out.
+- **Audit hardening (economy)**: enchant/prestige purchases charge through the
+  atomic `tryPurchase` (a vetoed event or failed backend no longer grants free
+  upgrades); Vault responses are checked (`transactionSuccess`) instead of
+  reported as OK; `SimpleEconomy` mutations are synchronized; `/pay` never
+  destroys the surplus when the target is at `max-balance`.
+- **Audit hardening (mining)**: DENY is evaluated at the broken block, not at
+  the player; destructive sweeps no longer delete unpriced blocks for nothing
+  (they fall back to the drop value or drop the items); the zone
+  `disabled-features: [autosell]` rule is honored by every destructive path;
+  WorldGuard region bounds pick the most specific region instead of the union
+  of every flagged region; destructive paths fail closed while the WG hook is
+  down; the blessed proc uses the combined chance multiplier; virtual meteor
+  impacts share a paid-block set; meteor/apocalypse cleanup only touches its
+  own falling entity; jackhammer/cross refuse oversized region scans; autominer
+  and minions now honor the zone reward/sell/XP multipliers, disabled enchants
+  and disabled features (closing the pending parity item).
+- **Audit hardening (items/menus)**: the keep-on-death pickaxe stash is
+  persisted (`pickaxe-stash.yml`) so a stop/crash while dead cannot destroy the
+  pickaxe; the soulbound re-drop keeps its tracking; loot chests settle their
+  base loot before stop/reload/expiry removes them; offline drills pay their
+  autosell total; the autominer no longer duplicates its NPC on chunk reload;
+  a menu whose `onOpen` throws drops its session instead of freezing clicks;
+  invalid `size:` values are normalized; content page size, capitalized
+  `filter-layouts` keys and stale pickaxe pages behave as documented; the
+  economy creator escapes YAML correctly and deletes unloadable orphan files.
+- **Audit hardening (performance)**: backups run async with a verified WAL
+  checkpoint (sidecars archived when busy) and a reload-safe timer; the
+  earnings tracker caps raw events per player; PAPI reads use thread-safe
+  caches and manager snapshots; block-break pickaxe-lore refreshes are
+  throttled; `getBalance` and `addMinionSeconds` no longer allocate a map per
+  call; robot saves are transactional; the update checker read is bounded.
+
 
 - **Crate ring spun at double speed on existing installs**: the show now ticks
   once per tick instead of every 2, and `spin-start`/`spin-end` are degrees per
@@ -293,7 +434,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `CrateShow.MAX_SPEED` (two revolutions per second), so no file, hand-edited or
   not-yet-migrated, can make the orbit frantic.
 
-### Fixed
 
 - Enchant levels in the pickaxe lore render as plain numbers (`1`, `2`, ...)
   instead of Roman numerals (`I`, `II`, ...).
@@ -351,7 +491,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   works everywhere without ever touching the menu. Pure helper + tests
   (`MenuListenerQuickMoveTest`).
 
-### Fixed
 
 - **Only `common` LuckyBlocks ever worked** (rare/legendary never dropped and
   `/jpprison luckyblock give <player> rare` answered "Unknown luckyblock"):
@@ -369,6 +508,130 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   names the clashing display name and the key to rename, and `LuckyBlockTest`
   guards cross-file name uniqueness (translated, exactly like the loader) so
   the trap cannot ship again.
+- **Potion effects from the `haste` / `speed` / `jump` / `night-vision`
+  enchants were dead on modern servers and lingered after unequipping
+  everywhere else**: the passive-effect task applied them with the legacy
+  `PotionEffectType.FAST_DIGGING` / `JUMP` constants, which **no longer exist
+  in modern spigot-api** (verified with javap: gone in 1.21.1, still present
+  in 1.20.1; `HASTE` / `JUMP_BOOST` are the current names), so on those
+  servers the task threw `NoSuchFieldError` every second and granted nothing. On every version the effects also came
+  from two independent writers (the enchant task every second and the
+  shard/rune/armor path on each block break), so the strongest source
+  flip-flopped, and after swapping the pickaxe away the effect stayed alive
+  for its whole 3-6s duration. `PickaxeEffectManager`
+  (`com.jpprison.pickaxe`) now owns all four effects: a sweep (default every
+  tick) keeps the **combined** level applied while a pickaxe is held — the
+  strongest of the fixed-id enchant, shards, runes and armor via the
+  extended `JPPlugin.getMiningPotionLevel` — and strips it within a tick when
+  the pickaxe leaves the main hand (unequip, drop, inventory move, death,
+  quit, world change). Anti-bug: ownership tracking (`isOwned`) only
+  removes/retunes effects whose amplifier and remaining duration match an
+  application of this sweep, so potions, beacons and other plugins are never
+  fought and infinite-duration effects (modern servers) are never touched;
+  the applied duration is short and refreshed (`duration-ticks` 100,
+  `refresh-below-ticks` 80), so even a disabled plugin can never leave a
+  longer effect behind; quitting strips everything, so nothing reaches
+  playerdata. Cross-version effect resolution goes through `PotionUtil`
+  (`HASTE`/`FAST_DIGGING`, `SPEED`/`RUN_SPEED`, `JUMP_BOOST`/`JUMP`,
+  `NIGHT_VISION`) and an active-effects scan (the typed `getPotionEffect`
+  getter only exists from 1.21). An explicit WorldGuard DENY region counts
+  as "not holding" (the WG query is cached per player), keeping the
+  "DENY = no mining advantage" contract. Config `pickaxe.potion-effects`
+  (`check-ticks` / `duration-ticks` / `refresh-below-ticks`; `config.yml`
+  v23, migration `migrateConfigV23PotionEffects`, idempotent) with the pure
+  `decide`/`isOwned` matrix unit-tested (`PickaxeEffectManagerTest`); the
+  shard/rune/armor potion descriptions now read "while holding your
+  pickaxe".
+
+
+- **Version-fixed bytecode constants that broke on modern servers**: the
+  plugin compiles against the 1.8.8 API, so a direct reference to an enum
+  member a later version renamed stays fixed in the bytecode and throws
+  `NoSuchFieldError` where it no longer exists. A full audit of the used
+  constants against `spigot-api 1.21.1` (automated diff) found and fixed:
+  the menu glint trick (`Enchantment.DURABILITY` x20 / `Enchantment.LUCK`
+  x2 in 18 files — renamed to `UNBREAKING` / `LUCK_OF_THE_SEA` on 1.20.5+),
+  `EnchantManager.mapEnchant` (`DIG_SPEED`, `LOOT_BONUS_BLOCKS`,
+  `DAMAGE_ALL`, `PROTECTION_ENVIRONMENTAL` — same rename wave, which broke
+  the vanilla-enchant sync of the pickaxe), the `/stats` playtime
+  (`Statistic.PLAY_ONE_TICK`, renamed to `PLAY_ONE_MINUTE` on 1.13+, which
+  silently degraded the card to "-"), and the `OrbManager` fallback
+  (`Material.EXP_BOTTLE`, renamed to `EXPERIENCE_BOTTLE` on 1.13+). New
+  pure helpers `EnchantUtil` (resolves by static-field reflection of the
+  running API plus a registry fallback, caches the glint enchantment,
+  `glow(...)` never throws) and `StatisticUtil` (candidate names, value in
+  ticks on both eras) take over; placement and visuals are unchanged
+  everywhere (the pet menu keeps its visible "Luck of the Sea"). Verified
+  with javap: **0 used constants missing on 1.21.1** for
+  Material/Enchantment/Statistic. Guarded by `LegacyBytecodeGuardTest`,
+  which scans `src/main/java` (comments excluded) and fails the build if a
+  renamed Material/Enchantment/Statistic constant or a raw
+  `Effect`/`Sound`/`Particle` comes back. Also documented as verified
+  non-issues: `getItemInHand()` / `setDurability` still exist on 1.21.1
+  (and `getItemInHand` is the right call for a 1.8 compile target),
+  `Block.getData()` exists with a single legacy-only use, `getTypeId` is
+  never called on Bukkit types, `Material.SKULL_ITEM` is only named in a
+  comment, and `api-version: 1.13` stays (removing it re-introduces the
+  CraftLegacy/Commodore crash).
+- **Rare/legendary LuckyBlocks stayed skipped on translated installs** (the
+  loader still logged `display name ... is already used by another
+  LuckyBlock` and loaded only `common`): the v2 fix renamed the untouched
+  English v1 pair, but a data folder translated to Spanish kept the historic
+  generic sealed name (`&7&lLuckyBlock Sellado`) in all three files — the
+  exact same collision, only in another language. `ConfigMigrator`
+  `.migrateLuckyBlockSealedName` now recognizes the translated pair too
+  (`&7&lLuckyBlock Sellado` plus `&b&lLuckyBlock Raro` /
+  `&6&lLuckyBlock Legendario`) and renames it in Spanish
+  (`&7&lLuckyBlock Raro Sellado` / `&7&lLuckyBlock Legendario Sellado`); each
+  file keeps its own language, `common` keeps the generic name so sealed
+  items already in inventories keep matching, and custom files are still
+  never touched. Unit-tested
+  (`ConfigMigratorTest.luckyBlocksV2RenamesTheTranslatedSealedCollisions`).
+- **Every button in the `/earn` dashboard rendered as stone** on data folders
+  created or translated before the dashboard materials shipped
+  (`menus/earn.yml`): the chrome templates (window heads, gain hopper, view
+  tabs, session clock, summary cards, nav/info/empty) are built from the YML,
+  and a template with no `material:` falls back to `Material.STONE` inside
+  `MenuItemData` — translated copies kept the templates but not the
+  materials, so the whole board came out gray. `EarnMenu` now applies the
+  canonical material of each element at load when the file sets none (a
+  material set in the file always wins; the `sources:`/icon-driven templates
+  are untouched), and the new `menus/earn.yml` v3→v4 migration
+  (`migrateEarnMenuMaterials`, `EARN_MENU_VERSION` 4) backfills the missing
+  keys into every existing install — only into sections that already exist,
+  so files that never defined a template keep the code's complete fallback
+  item (material + name + lore) and admin values are never overwritten.
+  Unit-tested
+  (`ConfigMigratorTest.earnMenuV4FillsTheChromeMaterialsOfExistingSections`,
+  `MenuItemDataTest.withMaterialSwapsOnlyTheMaterial`, `EarnMenuTest` now
+  guards that every bundled chrome template ships its material).
+- **Plugin items could still be placed as terrain blocks** (a bomb skull was
+  the reported one, more likely to be caught while spamming): the only
+  defence was each listener's `PlayerInteractEvent` cancel, which is not a
+  guarantee — `BombListener` (and `DrillListener`) returned *before*
+  cancelling whenever the module's `enabled` switch was off, because
+  `holdsBomb`/`holdsDrill` read that same switch, so the skull/hopper placed
+  vanilla; orbs, remnants, pet unlock items, minion time items, shards and
+  runes had **no** placement protection at all (the bundled `miner-shard`
+  even uses COBBLESTONE and `savings-shard`/`cheap-rune` ANVIL, so a
+  right-click placed a clean block and destroyed the item); and the interact
+  cancel itself can be bypassed (another plugin re-allowing item use,
+  off-hand interactions, server anti-spam skipping the event). Fixes: every
+  item listener now cancels from the moment the item is recognized — before
+  any switch, so a disabled module still swallows the click instead of
+  letting it place — and the new shared `ItemPlaceGuardListener` (HIGHEST
+  `BlockPlaceEvent`) rejects the placement of ANY plugin item (bombs,
+  drills, orbs, remnants, pet unlocks, minion time items, shards, runes,
+  LuckyBlocks, crates, pet LuckyBlocks), whatever the route; the three
+  per-listener backstops that already existed (LuckyBlocks, crates, pet
+  LuckyBlocks) moved into the shared guard. The audit also caught that a 1.8
+  air `PlayerInteractEvent` is born "cancelled" (there is no block to
+  interact with), which silently killed the in-air minion time-item feed —
+  its early `isCancelled()` return is gone, matching the other item
+  listeners. Unit-tested (`ItemPlaceGuardTest` covers every item family,
+  foreign items and failing managers; `BombListenerTest`,
+  `DrillListenerTest` and `PetUnlockListenerTest` lock the
+  cancel-before-switches behaviour).
 
 ## [1.0.0] - 2026-09-18
 
@@ -379,7 +642,7 @@ optional).
 ### Added
 
 - **Pickaxe enchants**: data-driven enchant files under `enchants/` (add new
-  enchants without code changes), 35 bundled enchants, visual upgrade menu,
+  enchants without recompiling), 35 bundled enchants, visual upgrade menu,
   per-enchant unlock levels, per-enchant prestige and activation FX/messages.
 - **Custom economies**: one YAML file per economy under `economies/` gives it
   a name, symbol, color, decimals, its own `/<id>` command, leaderboard and
@@ -434,3 +697,19 @@ optional).
 - No NMS, no Adventure and no `PersistentDataContainer`; the plugin runs
   unchanged from 1.8.8 to current servers.
 - Requires Java 8 or newer on the server.
+
+## Related
+
+<div class="cards" markdown>
+- [**Start here**](start/index.md)
+
+    Install JPPrison and learn the mental model behind its data files.
+
+- [**Configuration**](start/configuration.md)
+
+    Where every file, feature flag and migration lives.
+
+- [**Developer API**](developer/index.md)
+
+    The integration surface for shops, crates and web stores.
+</div>

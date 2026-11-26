@@ -1,3 +1,8 @@
 # Python dependencies used to build the documentation site.
 # Install with:  py -m pip install -r requirements.txt
-mkdocs-material>=9.5,<10
+#
+# The theme is fully custom (see theme/ and docs/assets/), so there is
+# no Material for MkDocs dependency: mkdocs provides the build engine
+# and search index, pymdown-extensions provides the Markdown blocks.
+mkdocs>=1.6,<2
+pymdown-extensions>=10.7,<13

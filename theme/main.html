@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% from "partials/macros.html" import sidebar, toc, crumbs, first_page_url with context %}
+
+{% block body_class %}{% if page.is_homepage %}page-home{% else %}page-doc{% endif %}{% endblock %}
+
+{% block layout %}
+{% if page.is_homepage %}
+  <main id="main" class="home">
+    {{ page.content }}
+  </main>
+{% else %}
+  {%- set meta = page.meta %}
+  {%- set side_items = meta.sidebar_items or [] %}
+  {%- set trail = meta.breadcrumbs or [] %}
+  <div class="shell layout{% if not side_items %} layout--noside{% endif %}">
+    {% if side_items %}
+    <aside class="sidebar" data-sidebar>
+      <div class="sidebar__inner">
+        <p class="sidebar__title">{{ meta.sidebar_title or 'Documentation' }}</p>
+        <nav class="snav" aria-label="Section navigation">{{ sidebar(side_items) }}</nav>
+      </div>
+    </aside>
+    {% endif %}
+
+    <main id="main" class="main">
+      {{ crumbs(trail) }}
+
+      <header class="ph">
+        {% if meta.section_label %}<p class="ph__eyebrow">{{ meta.section_label }}</p>{% endif %}
+        <h1 class="ph__title">
+          {%- if meta.icon %}<span class="ph__icon ico ico--lg" data-i="{{ meta.icon }}"></span>{% endif -%}
+          {{ page.title }}
+        </h1>
+        {% if meta.description %}<p class="ph__desc">{{ meta.description }}</p>{% endif %}
+        <div class="ph__meta">
+          {% if meta.reading_time %}<span><span class="ico ico--xs" data-i="clock"></span> {{ meta.reading_time }} min read</span>{% endif %}
+          {% if page.edit_url %}<a href="{{ page.edit_url }}" target="_blank" rel="noopener"><span class="ico ico--xs" data-i="file-text"></span> Edit this page</a>{% endif %}
+        </div>
+      </header>
+
+      {% if meta.filter %}
+      <div class="filterbar" data-filterbar>
+        <span class="ico" data-i="search"></span>
+        <input class="filterbar__input" type="search" placeholder="Filter this page…" aria-label="Filter this page" data-filter-input>
+        <span class="filterbar__count" data-filter-count></span>
+      </div>
+      {% endif %}
+
+      <article class="prose" id="content">
+        {{ page.content }}
+      </article>
+
+      {% if page.previous_page or page.next_page %}
+      <nav class="pager" aria-label="Pagination">
+        {% if page.previous_page %}
+        <a class="pager__link pager__link--prev" href="{{ page.previous_page.url | url }}">
+          <span class="pager__dir"><span class="ico ico--xs" data-i="chevron-left"></span> Previous</span>
+          <span class="pager__title">{{ page.previous_page.title }}</span>
+        </a>
+        {% endif %}
+        {% if page.next_page %}
+        <a class="pager__link pager__link--next" href="{{ page.next_page.url | url }}">
+          <span class="pager__dir">Next <span class="ico ico--xs" data-i="chevron-right"></span></span>
+          <span class="pager__title">{{ page.next_page.title }}</span>
+        </a>
+        {% endif %}
+      </nav>
+      {% endif %}
+
+      <div class="helpful">
+        <span class="helpful__text">Was this page useful?</span>
+        <a class="helpful__link" href="{{ config.repo_url }}/issues/new" target="_blank" rel="noopener"><span class="ico ico--xs" data-i="file-text"></span> Report an issue</a>
+        <a class="helpful__link" href="{{ page.edit_url }}" target="_blank" rel="noopener"><span class="ico ico--xs" data-i="code"></span> Edit on GitHub</a>
+      </div>
+    </main>
+
+    {% if page.toc %}
+    <aside class="toc" data-toc>
+      <div class="toc__inner">
+        <p class="toc__title">On this page</p>
+        {{ toc(page.toc, 1) }}
+        <button class="toc__top" type="button" data-totop><span class="ico ico--xs" data-i="arrow-up"></span> Back to top</button>
+      </div>
+    </aside>
+    {% endif %}
+  </div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,62 @@
+{% macro first_page_url(item) -%}
+  {%- if item.url -%}{{ item.url | url }}
+  {%- elif item.children -%}{{ first_page_url(item.children[0]) }}
+  {%- endif -%}
+{%- endmacro %}
+
+{% macro topnav(items) -%}
+  {%- for item in items if item.title and item.title != 'Home' -%}
+    <a class="topnav__link{% if item.active %} is-active{% endif %}" href="{{ first_page_url(item) }}"{% if item.active %} aria-current="true"{% endif %}>{{ item.title }}</a>
+  {%- endfor -%}
+{%- endmacro %}
+
+{% macro drawer(items) -%}
+  {%- for item in items -%}
+    {%- if item.children -%}
+      <p class="drawer__group">{{ item.title }}</p>
+      {{ drawer(item.children) }}
+    {%- else -%}
+      <a class="drawer__link{% if item.active %} is-active{% endif %}" href="{{ item.url | url }}">{{ item.title }}</a>
+    {%- endif -%}
+  {%- endfor -%}
+{%- endmacro %}
+
+{% macro sidebar(items) -%}
+  {%- for item in items -%}
+    {%- if item.children -%}
+      <div class="snav__group">
+        <p class="snav__label">{{ item.title }}</p>
+        {{ sidebar(item.children) }}
+      </div>
+    {%- else -%}
+      <a class="snav__link{% if item.active %} is-active{% endif %}" href="{{ item.url | url }}">{{ item.title }}</a>
+    {%- endif -%}
+  {%- endfor -%}
+{%- endmacro %}
+
+{% macro toc(items, level) -%}
+  <ul class="toc__list toc__list--l{{ level }}">
+    {%- for item in items if item.title %}
+    <li class="toc__item">
+      <a class="toc__link" href="{{ item.url }}">{{ item.title }}</a>
+      {%- if item.children %}{{ toc(item.children, level + 1) }}{% endif -%}
+    </li>
+    {%- endfor %}
+  </ul>
+{%- endmacro %}
+
+{% macro crumbs(items) -%}
+  <nav class="crumbs" aria-label="Breadcrumb">
+    <a class="crumbs__home" href="{{ nav.homepage.url | url }}">Home</a>
+    {%- for item in items %}
+    <span class="crumbs__sep" aria-hidden="true">/</span>
+    {%- if item.url and not loop.last %}
+    <a href="{{ item.url | url }}">{{ item.title }}</a>
+    {%- elif loop.last %}
+    <span aria-current="page">{{ item.title }}</span>
+    {%- else %}
+    <span>{{ item.title }}</span>
+    {%- endif %}
+    {%- endfor %}
+  </nav>
+{%- endmacro %}

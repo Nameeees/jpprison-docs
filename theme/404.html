@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+
+{% block body_class %}page-404{% endblock %}
+
+{% block layout %}
+<main id="main" class="shell lost">
+  <p class="lost__code">404</p>
+  <h1 class="lost__title">This page mined out.</h1>
+  <p class="lost__text">The page you are looking for was moved, renamed or never existed. Try the search, or start from the documentation home.</p>
+  <div class="lost__actions">
+    <button class="btn btn--primary" type="button" data-search-open><span class="ico" data-i="search"></span> Search the docs</button>
+    <a class="btn" href="{{ nav.homepage.url | url }}">Back to home</a>
+  </div>
+  <div class="lost__links">
+    <a href="{{ 'start/index.md' | url }}">Start here</a>
+    <a href="{{ 'guides/index.md' | url }}">All systems</a>
+    <a href="{{ 'reference/commands/player.md' | url }}">Commands</a>
+    <a href="{{ 'reference/placeholders/index.md' | url }}">Placeholders</a>
+  </div>
+</main>
+{% endblock %}

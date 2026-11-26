@@ -1,65 +1,51 @@
 # ============================================================
-#  JPPrison Documentation — MkDocs Material configuration
+#  JPPrison Documentation — site configuration
 # ============================================================
 #  Preview locally:   mkdocs serve    ->  http://127.0.0.1:8000
 #  Build the site:    mkdocs build    ->  site/
 #
-#  >>> PUBLISHING: the URLs below are set for the GitHub account
-#  >>> "Nameeees" and the repository "jpprison-docs", so the
-#  >>> top-right repo link and the "edit this page" buttons work.
-#  >>> If you rename the repo or move it to another account, update
-#  >>> the 3 URLs below and the git remote:
-#  >>>   git remote set-url origin https://github.com/<user>/<repo>.git
-#  >>> ("MrDriz_" in site_author / copyright is the author credit.)
+#  The site uses a fully custom theme (theme/ + docs/assets/) built
+#  from scratch for JPPrison. There is no Material dependency: the
+#  only build requirements are mkdocs and pymdown-extensions.
+#
+#  Publishing: the URLs below point at the GitHub account "Nameeees"
+#  and the repository "jpprison-docs", so the top-right repo link and
+#  the "edit this page" buttons work. If the repo moves, update the
+#  URLs below and the git remote.
 # ============================================================
 
 site_name: JPPrison Docs
 site_author: MrDriz_
 site_description: >-
-  All-in-one Prison core plugin for Spigot/Paper — enchanted pickaxes,
-  custom economies, autosell, pets, minions, robots, crates and more.
+  The complete guide to JPPrison, the all-in-one Prison core for
+  Spigot and Paper — enchanted pickaxes, custom economies, autosell,
+  pets, minions, robots, crates and more, from 1.8.8 to the latest.
 site_url: https://nameeees.github.io/jpprison-docs/
 
 repo_url: https://github.com/Nameeees/jpprison-docs
 repo_name: Nameeees/jpprison-docs
 edit_uri: edit/main/docs/
 
-copyright: JPPrison by MrDriz_ — Mine. Upgrade. Prestige. Repeat. Free with attribution, no resale.
+copyright: >-
+  JPPrison by MrDriz_ — Mine. Upgrade. Prestige. Repeat.
+  Free with attribution, no resale.
 
+# --- Theme -----------------------------------------------------------
+# A local, from-scratch theme. name: null means "no parent theme";
+# every template lives in theme/ and every asset in docs/assets/.
 theme:
-  name: material
-  logo: assets/jpprison-logo.jpg
-  favicon: assets/favicon.png
-  language: en
-  font:
-    text: Inter
-    code: JetBrains Mono
-  features:
-    - navigation.tabs
-    - navigation.tabs.sticky
-    - navigation.sections
-    - navigation.top
-    - navigation.indexes
-    - navigation.footer
-    - navigation.path
-    - navigation.instant
-    - navigation.instant.progress
-    - search.suggest
-    - search.highlight
-    - search.share
-    - content.action.edit
-    - content.code.copy
-    - content.code.annotate
-    - toc.follow
-  # Dark-only theme: pure black + dark red (JPPrison identity, colors
-  # sampled from the JPP logo).
-  palette:
-    scheme: slate
-    primary: black
-    accent: red
+  name: null
+  custom_dir: theme
+  static_templates:
+    - 404.html
 
 plugins:
   - search
+
+# Small build hooks: page title/reading time, meta description check,
+# external-link handling and breadcrumbs for the custom theme.
+hooks:
+  - hooks/docs.py
 
 markdown_extensions:
   - admonition
@@ -69,36 +55,78 @@ markdown_extensions:
   - tables
   - toc:
       permalink: true
+      permalink_title: Link to this section
+      toc_depth: 3
   - pymdownx.details
   - pymdownx.highlight:
       anchor_linenums: true
+      line_spans: __span
+      pygments_lang_class: true
   - pymdownx.inlinehilite
   - pymdownx.superfences
   - pymdownx.tabbed:
       alternate_style: true
-  - pymdownx.emoji:
-      emoji_index: !!python/name:material.extensions.emoji.twemoji
-      emoji_generator: !!python/name:material.extensions.emoji.to_svg
 
-extra_css:
-  - assets/extra.css
+# Fail the build (with --strict) on broken links, unknown anchors and
+# pages that are missing from the navigation.
+validation:
+  omitted_files: warn
+  absolute_links: warn
+  unrecognized_links: warn
+  anchors: warn
 
 extra:
-  generator: false
+  release: "1.0.0"
+  tagline: "Mine. Upgrade. Prestige. Repeat."
+  license: "Free with attribution, no resale"
   social:
-    - icon: fontawesome/brands/github
+    - name: GitHub
+      icon: github
       link: https://github.com/Nameeees/jpprison-docs
-      name: Documentation repository
 
 nav:
   - Home: index.md
-  - Getting Started:
-      - Installation: getting-started/installation.md
-      - Quick Start: getting-started/quick-start.md
-      - Configuration: getting-started/configuration.md
-  - Features: features.md
+  - Start:
+      - Start here: start/index.md
+      - Installation: start/installation.md
+      - Quick start: start/quick-start.md
+      - Core concepts: start/concepts.md
+      - Configuration: start/configuration.md
+      - Updating & migrations: start/updating.md
+  - Guides:
+      - All systems: guides/index.md
+      - Pickaxe & enchants: guides/pickaxe.md
+      - Economies: guides/economies.md
+      - Autosell: guides/autosell.md
+      - Bombs & drills: guides/bombs-drills.md
+      - Autominer: guides/autominer.md
+      - Minions: guides/minions.md
+      - Robots: guides/robots.md
+      - Pets: guides/pets.md
+      - Shards, runes & armors: guides/gear.md
+      - Loot chests & crates: guides/loot.md
+      - LuckyBlocks & milestones: guides/luckyblocks-milestones.md
+      - Prestige, momentum & boosts: guides/power.md
+      - Quests, stats & earnings: guides/progression.md
+      - Regions, zones & protection: guides/worldguard.md
   - Reference:
-      - Commands: reference/commands.md
-      - Placeholders: reference/placeholders.md
-  - API: developer/api.md
+      - Commands:
+          - Player commands: reference/commands/player.md
+          - Admin commands: reference/commands/admin.md
+          - Item deliveries: reference/commands/items.md
+          - Formats & limits: reference/commands/formats.md
+      - Permissions: reference/permissions.md
+      - Placeholders:
+          - Overview: reference/placeholders/index.md
+          - Player & pickaxe: reference/placeholders/player.md
+          - Economies & enchants: reference/placeholders/economies.md
+          - Systems: reference/placeholders/systems.md
+          - Leaderboards & quests: reference/placeholders/tops.md
+      - Configuration files: reference/files.md
+      - Menus: reference/menus.md
+  - Developer:
+      - Overview: developer/index.md
+      - Economy API: developer/economy-api.md
+      - Events: developer/events.md
+      - WorldGuard & zones: developer/worldguard.md
   - Changelog: changelog.md
